@@ -78,16 +78,22 @@ func (m *Module) Name() string {
 }
 
 func (m *Module) Lookup(name string) (any, bool) {
-	if name != "Connect" {
+	switch name {
+	case "Connect":
+		return m.connectFunc(), true
+	default:
 		return nil, false
 	}
-
-	return m.connectFunc(), true
 }
 
-// Init applies the staged configuration: closes connections that are no longer
-// configured and publishes the rest.
-func (m *Module) Init() error {
+// Configure has nothing to prepare: pools are created while the configuration
+// script stages connections with Connect.
+func (m *Module) Configure() error {
+	return nil
+}
+
+// Apply publishes the staged connections and closes the removed ones.
+func (m *Module) Apply() {
 	removed := make(map[string]*Connection)
 
 	m.live.Each(func(url string, connection *Connection) bool {
@@ -110,8 +116,22 @@ func (m *Module) Init() error {
 	})
 
 	m.stage = sdk.NewStateMap[*Connection]()
+}
 
-	return nil
+// Rollback closes the pools staged by Connect and discards the staged
+// configuration. Connections that are already live are not touched.
+func (m *Module) Rollback() {
+	m.stage.Each(func(url string, connection *Connection) bool {
+		if liveConnection, ok := m.live.Load(url); ok && liveConnection == connection {
+			return true
+		}
+
+		connection.pool.Close()
+
+		return true
+	})
+
+	m.stage = sdk.NewStateMap[*Connection]()
 }
 
 func (m *Module) Close() {

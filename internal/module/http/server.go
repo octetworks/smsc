@@ -12,11 +12,12 @@ import (
 )
 
 type Server struct {
-	address string
-	stage   *router.Router
-	live    *atomic.Pointer[router.Router]
-	server  *fasthttp.Server
-	started bool
+	address  string
+	stage    *router.Router
+	live     *atomic.Pointer[router.Router]
+	listener net.Listener
+	server   *fasthttp.Server
+	started  bool
 }
 
 func (s *Server) serveRequest(ctx *fasthttp.RequestCtx, callback particle.Callable) {
@@ -71,30 +72,34 @@ func (s *Server) serve(listener net.Listener) {
 	}
 }
 
-func (s *Server) start() error {
-	listener, err := net.Listen("tcp", s.address)
-	if err != nil {
-		return fmt.Errorf("%s: could not listen on %s: %w", Name, s.address, err)
+func (s *Server) discard() error {
+	if s.listener == nil {
+		return nil
 	}
 
-	s.server = &fasthttp.Server{Handler: s.handle}
-	s.started = true
+	if err := s.listener.Close(); err != nil {
+		return fmt.Errorf("%s: could not close listener on %s: %w", Name, s.address, err)
+	}
 
-	go s.serve(listener)
+	s.listener = nil
 
 	return nil
 }
 
 func (s *Server) close() error {
+	if err := s.discard(); err != nil {
+		return err
+	}
+
 	if !s.started {
 		return nil
 	}
 
-	s.started = false
-
 	if err := s.server.Shutdown(); err != nil {
 		return fmt.Errorf("%s: could not stop server: %w", Name, err)
 	}
+
+	s.started = false
 
 	return nil
 }

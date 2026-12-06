@@ -32,6 +32,14 @@ func New(configFS fs.FS, entrypoint string) *Core {
 	}
 }
 
+func (c *Core) rollback() {
+	for _, module := range c.modules {
+		if configurable, ok := module.(sdk.Configurable); ok {
+			configurable.Rollback()
+		}
+	}
+}
+
 func (c *Core) Load(ctx context.Context) error {
 	for _, name := range sdk.Modules() {
 		module, err := sdk.Build(ctx, name)
@@ -58,14 +66,24 @@ func (c *Core) Configure() error {
 	}
 
 	if err = program.Configure(); err != nil {
+		c.rollback()
+
 		return fmt.Errorf("core configure failed: %w", err)
 	}
 
 	for _, module := range c.modules {
-		if initializer, ok := module.(sdk.Initializer); ok {
-			if err = initializer.Init(); err != nil {
-				return fmt.Errorf("core module %q init failed: %w", module.Name(), err)
+		if configurable, ok := module.(sdk.Configurable); ok {
+			if err = configurable.Configure(); err != nil {
+				c.rollback()
+
+				return fmt.Errorf("core module %q configure failed: %w", module.Name(), err)
 			}
+		}
+	}
+
+	for _, module := range c.modules {
+		if configurable, ok := module.(sdk.Configurable); ok {
+			configurable.Apply()
 		}
 	}
 

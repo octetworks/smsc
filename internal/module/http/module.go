@@ -3,6 +3,7 @@ package http
 import (
 	"context"
 	"fmt"
+	"net"
 	"sync/atomic"
 
 	"github.com/fasthttp/router"
@@ -28,6 +29,10 @@ func New() *Module {
 }
 
 func (m *Module) server(address string) *Server {
+	if server, ok := m.stage.Load(address); ok {
+		return server
+	}
+
 	server, ok := m.live.Load(address)
 	if !ok {
 		server = &Server{
@@ -46,20 +51,20 @@ func (m *Module) server(address string) *Server {
 func (m *Module) serverFunc() particle.HostFunc {
 	return func(args ...any) ([]any, error) {
 		if len(args) < 1 {
-			return []any{fmt.Errorf("%s: Server expects a config map", Name)}, nil
+			return []any{nil, fmt.Errorf("%s: Server expects a config map", Name)}, nil
 		}
 
 		config, ok := args[0].(map[string]any)
 		if !ok {
-			return []any{fmt.Errorf("%s: Server expects a config map, got %T", Name, args[0])}, nil
+			return []any{nil, fmt.Errorf("%s: Server expects a config map, got %T", Name, args[0])}, nil
 		}
 
 		address, ok := config["address"].(string)
 		if !ok {
-			return []any{fmt.Errorf("%s: Server address must be a string, got %T", Name, config["address"])}, nil
+			return []any{nil, fmt.Errorf("%s: Server address must be a string, got %T", Name, config["address"])}, nil
 		}
 
-		return []any{m.server(address)}, nil
+		return []any{m.server(address), nil}, nil
 	}
 }
 
@@ -124,14 +129,35 @@ func (m *Module) compare() (added, removed []*Server) {
 	return added, removed
 }
 
-// Init applies the staged configuration: stops removed servers, publishes the
-// staged routes and starts added servers.
-func (m *Module) Init() error {
+// Configure binds listeners for the servers that are not running yet. It does
+// not change the live configuration, so a failure keeps the old one intact.
+func (m *Module) Configure() error {
+	added, _ := m.compare()
+
+	for _, server := range added {
+		if server.started {
+			continue
+		}
+
+		listener, err := net.Listen("tcp", server.address)
+		if err != nil {
+			return fmt.Errorf("%s: could not listen on %s: %w", Name, server.address, err)
+		}
+
+		server.listener = listener
+	}
+
+	return nil
+}
+
+// Apply publishes the staged configuration and starts the prepared listeners.
+func (m *Module) Apply() {
 	added, removed := m.compare()
 
 	for _, server := range removed {
 		if err := server.close(); err != nil {
-			return err
+			log.Error().Err(err).Str("module", Name).Msg("could not close server")
+			continue
 		}
 
 		m.live.Delete(server.address)
@@ -146,14 +172,30 @@ func (m *Module) Init() error {
 			continue
 		}
 
-		if err := server.start(); err != nil {
-			return err
-		}
+		server.server = &fasthttp.Server{Handler: server.handle}
+		server.started = true
+
+		listener := server.listener
+		server.listener = nil
+
+		go server.serve(listener)
 	}
 
 	m.stage = sdk.NewStateMap[*Server]()
+}
 
-	return nil
+// Rollback releases the listeners prepared by Configure and discards the staged
+// configuration. Servers that are already running are not touched.
+func (m *Module) Rollback() {
+	m.stage.Each(func(_ string, server *Server) bool {
+		if err := server.discard(); err != nil {
+			log.Error().Err(err).Str("module", Name).Msg("could not discard listener")
+		}
+
+		return true
+	})
+
+	m.stage = sdk.NewStateMap[*Server]()
 }
 
 func (m *Module) Close() {

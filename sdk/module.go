@@ -17,8 +17,12 @@ type Module interface {
 	particle.Module
 }
 
-type Initializer interface {
-	Init() error
+// Configurable is implemented by modules that separate configuration into
+// staging, commit and abort phases.
+type Configurable interface {
+	Configure() error
+	Apply()
+	Rollback()
 }
 
 // Closer is implemented by modules that hold resources.
