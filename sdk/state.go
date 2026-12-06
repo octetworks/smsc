@@ -22,8 +22,8 @@ func (s *StateMap[T]) Store(key string, value T) {
 }
 
 func (s *StateMap[T]) Load(key string) (value T, ok bool) {
-	s.mtx.Lock()
-	defer s.mtx.Unlock()
+	s.mtx.RLock()
+	defer s.mtx.RUnlock()
 
 	value, ok = s.data[key]
 
