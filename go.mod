@@ -7,7 +7,7 @@ require (
 	github.com/fasthttp/router v1.5.4
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/octetworks/particle v0.3.0
-	github.com/octetworks/smpp v0.0.0-20261201091010-447060dc3e38
+	github.com/octetworks/smpp v0.3.0
 	github.com/rs/zerolog v1.35.1
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/testcontainers/testcontainers-go/modules/postgres v0.45.0

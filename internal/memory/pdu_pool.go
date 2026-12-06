@@ -25,32 +25,32 @@ func NewPDUPool() *PDUPool {
 	)
 	p.pools[smpp.BindReceiver] = NewGenericPool(
 		func() *smpp.BindReceiverPDU {
-			return smpp.NewBindReceiverPDU(0, 0, smpp.BindReceiverBody{})
+			return smpp.NewBindReceiverPDU(0, 0, smpp.BindBody{})
 		},
 	)
 	p.pools[smpp.BindReceiverResp] = NewGenericPool(
 		func() *smpp.BindReceiverRespPDU {
-			return smpp.NewBindReceiverRespPDU(0, 0, smpp.BindReceiverRespBody{})
+			return smpp.NewBindReceiverRespPDU(0, 0, smpp.BindRespBody{})
 		},
 	)
 	p.pools[smpp.BindTransceiver] = NewGenericPool(
 		func() *smpp.BindTransceiverPDU {
-			return smpp.NewBindTransceiverPDU(0, 0, smpp.BindTransceiverBody{})
+			return smpp.NewBindTransceiverPDU(0, 0, smpp.BindBody{})
 		},
 	)
 	p.pools[smpp.BindTransceiverResp] = NewGenericPool(
 		func() *smpp.BindTransceiverRespPDU {
-			return smpp.NewBindTransceiverRespPDU(0, 0, smpp.BindTransceiverRespBody{})
+			return smpp.NewBindTransceiverRespPDU(0, 0, smpp.BindRespBody{})
 		},
 	)
 	p.pools[smpp.BindTransmitter] = NewGenericPool(
 		func() *smpp.BindTransmitterPDU {
-			return smpp.NewBindTransmitterPDU(0, 0, smpp.BindTransmitterBody{})
+			return smpp.NewBindTransmitterPDU(0, 0, smpp.BindBody{})
 		},
 	)
 	p.pools[smpp.BindTransmitterResp] = NewGenericPool(
 		func() *smpp.BindTransmitterRespPDU {
-			return smpp.NewBindTransmitterRespPDU(0, 0, smpp.BindTransmitterRespBody{})
+			return smpp.NewBindTransmitterRespPDU(0, 0, smpp.BindRespBody{})
 		},
 	)
 	p.pools[smpp.BroadcastSm] = NewGenericPool(

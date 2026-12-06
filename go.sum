@@ -115,6 +115,12 @@ github.com/octetworks/particle v0.3.0 h1:9x+0y9GNqJlj86huVA5fgSpZ1KWccNwOOJLI/+l
 github.com/octetworks/particle v0.3.0/go.mod h1:uik5uPyAgFhsCtL8vJZrMfr6TUvHdivreKeX1d5RfGA=
 github.com/octetworks/smpp v0.0.0-20261201091010-447060dc3e38 h1:YxpO6mXrc45hdkPG7GQekJEzxeOuGeTRopmXjJie1ZM=
 github.com/octetworks/smpp v0.0.0-20261201091010-447060dc3e38/go.mod h1:rNmCFrJLtnfEhvY3Ieedydvtp2tmWBVFFTrNOgj+S/Q=
+github.com/octetworks/smpp v0.1.0 h1:fEU+D+lVzG3hsGWG0EF/pveXrcTEj+mzUZ1C5CqqDPM=
+github.com/octetworks/smpp v0.1.0/go.mod h1:rNmCFrJLtnfEhvY3Ieedydvtp2tmWBVFFTrNOgj+S/Q=
+github.com/octetworks/smpp v0.2.0 h1:gQ57dmC2VUdUaGXpybdHxsImpfTFy0TUBUcJQXnLzJ4=
+github.com/octetworks/smpp v0.2.0/go.mod h1:rNmCFrJLtnfEhvY3Ieedydvtp2tmWBVFFTrNOgj+S/Q=
+github.com/octetworks/smpp v0.3.0 h1:z8fpHEgzN+7w7rtrHKVsuZgrf+I3xxrGIe2M9qaEhIM=
+github.com/octetworks/smpp v0.3.0/go.mod h1:rNmCFrJLtnfEhvY3Ieedydvtp2tmWBVFFTrNOgj+S/Q=
 github.com/opencontainers/go-digest v1.0.0 h1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8Oi/yOhh5U=
 github.com/opencontainers/go-digest v1.0.0/go.mod h1:0JzlMkj0TRzQZfJkVvzbP0HBR3IKzErnv2BNG4W4MAM=
 github.com/opencontainers/image-spec v1.1.1 h1:y0fUlFfIZhPF1W537XOLg0/fcx6zcHCJwooC2xJA040=
