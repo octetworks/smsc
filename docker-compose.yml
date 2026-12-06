@@ -1,20 +1,15 @@
 volumes:
-  postgres-test-data:
+  postgres_data:
 
 services:
   postgres:
     image: postgres:19
     environment:
-      POSTGRES_USER: freemas
-      POSTGRES_PASSWORD: freemas
-      POSTGRES_DB: freemas
+      POSTGRES_USER: smsc
+      POSTGRES_PASSWORD: smsc
+      POSTGRES_DB: smsc
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - postgres-test-data:/var/lib/postgresql
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U freemas -d freemas" ]
-      interval: 2s
-      timeout: 5s
-      retries: 15
+      - postgres_data:/var/lib/postgresql
     restart: unless-stopped

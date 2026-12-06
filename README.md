@@ -1,8 +1,8 @@
-# FreeMAS
+# SMSC
 
-Free Messaging Application Server.
+Free Short Message Service Center.
 
-FreeMAS is an experimental SMS-oriented server whose behavior is defined by a
+SMSC is an experimental Short Message Service Center whose behavior is defined by a
 [Particle](https://github.com/octetworks/particle) configuration. The Go host
 provides modules for logging, PostgreSQL, JSON, and HTTP; the configuration
 connects them and registers callbacks.
@@ -33,7 +33,7 @@ postgres = module("postgres");
 http     = module("http");
 json     = module("json");
 
-db, err = postgres.Connect("postgres://freemas:freemas@localhost:5432/freemas?sslmode=disable");
+db, err = postgres.Connect("postgres://smsc:smsc@localhost:5432/smsc?sslmode=disable");
 if err {
     log.Error(err);
     return err;
@@ -66,10 +66,10 @@ Start PostgreSQL:
 docker compose up -d
 ```
 
-Run FreeMAS:
+Run SMSC:
 
 ```sh
-go run . -config config/main.ptc
+go run . -c config/main.ptc
 ```
 
 Try the API:

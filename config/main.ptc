@@ -6,7 +6,7 @@ json     = module("json");
 log.SetLevel("info");
 log.SetFormat(log.FormatText);
 
-db, err = postgres.Connect("postgres://freemas:freemas@localhost:5432/freemas?sslmode=disable");
+db, err = postgres.Connect("postgres://smsc:smsc@localhost:5432/smsc?sslmode=disable");
 if err {
     log.Error(err);
     return err;
