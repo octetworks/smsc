@@ -14,14 +14,14 @@ import (
 
 type Runner func(ctx context.Context, sigMan *SignalManager) ExitCode
 
-type proc struct {
+type process struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 	sigMan *SignalManager
 	code   ExitCode
 }
 
-func (p *proc) recoverPanic() {
+func (p *process) recoverPanic() {
 	recovered := recover()
 	if recovered == nil {
 		return
@@ -35,12 +35,12 @@ func (p *proc) recoverPanic() {
 	p.code = ExitSoftware
 }
 
-func (p *proc) stop() {
+func (p *process) stop() {
 	p.cancel()
 	<-p.sigMan.done
 }
 
-func (p *proc) run(runner Runner) {
+func (p *process) run(runner Runner) {
 	defer p.recoverPanic()
 	defer p.stop()
 
@@ -52,7 +52,7 @@ func (p *proc) run(runner Runner) {
 func Run(runner Runner) {
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 
-	p := &proc{
+	p := &process{
 		ctx:    ctx,
 		cancel: cancel,
 		sigMan: &SignalManager{
