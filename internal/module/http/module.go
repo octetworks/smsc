@@ -10,7 +10,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/valyala/fasthttp"
 
-	"github.com/octetworks/freemas/sdk"
+	"github.com/octetworks/smsc/sdk"
 )
 
 const Name = "http"

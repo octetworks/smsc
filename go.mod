@@ -1,4 +1,4 @@
-module github.com/octetworks/freemas
+module github.com/octetworks/smsc
 
 go 1.27.4
 

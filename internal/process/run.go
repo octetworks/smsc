@@ -6,36 +6,22 @@ import (
 	"os"
 	"os/signal"
 	"runtime/debug"
+	"sync"
 	"syscall"
 
 	"github.com/rs/zerolog/log"
 )
 
-type Runner func(ctx context.Context, signals *Signals) ExitCode
+type Runner func(ctx context.Context, sigMan *SignalManager) ExitCode
 
-type Proc struct {
-	ctx     context.Context
-	cancel  context.CancelFunc
-	signals *Signals
-	code    ExitCode
+type proc struct {
+	ctx    context.Context
+	cancel context.CancelFunc
+	sigMan *SignalManager
+	code   ExitCode
 }
 
-func New() *Proc {
-	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-
-	return &Proc{
-		ctx:    ctx,
-		cancel: cancel,
-		signals: &Signals{
-			ctx:      ctx,
-			ch:       make(chan os.Signal, 1),
-			handlers: make(map[os.Signal]func()),
-			done:     make(chan struct{}),
-		},
-	}
-}
-
-func (p *Proc) recoverPanic() {
+func (p *proc) recoverPanic() {
 	recovered := recover()
 	if recovered == nil {
 		return
@@ -49,22 +35,39 @@ func (p *Proc) recoverPanic() {
 	p.code = ExitSoftware
 }
 
-func (p *Proc) stop() {
+func (p *proc) stop() {
 	p.cancel()
-	<-p.signals.done
+	<-p.sigMan.done
 }
 
-func (p *Proc) run(runner Runner) {
+func (p *proc) run(runner Runner) {
 	defer p.recoverPanic()
 	defer p.stop()
 
-	go p.signals.handle()
+	go p.sigMan.handle()
 
-	p.code = runner(p.ctx, p.signals)
+	p.code = runner(p.ctx, p.sigMan)
 }
 
-func (p *Proc) Run(runner Runner) {
+func Run(runner Runner) {
+	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+
+	p := &proc{
+		ctx:    ctx,
+		cancel: cancel,
+		sigMan: &SignalManager{
+			mtx:      &sync.Mutex{},
+			ctx:      ctx,
+			ch:       make(chan os.Signal, 1),
+			handlers: make(map[os.Signal]func()),
+			done:     make(chan struct{}),
+		},
+		code: ExitOK,
+	}
+
 	p.run(runner)
+
 	log.Info().Msgf("process exit with code %s", p.code.String())
+
 	os.Exit(p.code.Code())
 }

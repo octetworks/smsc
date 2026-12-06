@@ -10,7 +10,7 @@ import (
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 
-	"github.com/octetworks/freemas/sdk"
+	"github.com/octetworks/smsc/sdk"
 )
 
 const Name = "log"

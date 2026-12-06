@@ -7,7 +7,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/octetworks/particle"
 
-	"github.com/octetworks/freemas/sdk"
+	"github.com/octetworks/smsc/sdk"
 )
 
 const Name = "postgres"

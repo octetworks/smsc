@@ -9,17 +9,17 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"github.com/octetworks/freemas/internal/core"
-	"github.com/octetworks/freemas/internal/process"
+	"github.com/octetworks/smsc/internal/core"
+	"github.com/octetworks/smsc/internal/process"
 
-	_ "github.com/octetworks/freemas/internal/module/http"
-	_ "github.com/octetworks/freemas/internal/module/json"
-	_ "github.com/octetworks/freemas/internal/module/log"
-	_ "github.com/octetworks/freemas/internal/module/postgres"
+	_ "github.com/octetworks/smsc/internal/module/http"
+	_ "github.com/octetworks/smsc/internal/module/json"
+	_ "github.com/octetworks/smsc/internal/module/log"
+	_ "github.com/octetworks/smsc/internal/module/postgres"
 )
 
 func main() {
-	process.New().Run(func(ctx context.Context, signals *process.Signals) process.ExitCode {
+	process.Run(func(ctx context.Context, sigManager *process.SignalManager) process.ExitCode {
 		config := flag.String("c", "config/main.ptc", "path to Particle configuration")
 		flag.Parse()
 
@@ -39,7 +39,7 @@ func main() {
 			return process.ExitConfig
 		}
 
-		signals.OnSignal(syscall.SIGHUP, app.Reload)
+		sigManager.On(syscall.SIGHUP, app.Reload)
 
 		log.Info().Msg("loaded core")
 

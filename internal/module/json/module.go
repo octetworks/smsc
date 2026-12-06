@@ -7,7 +7,7 @@ import (
 	"github.com/bytedance/sonic"
 	"github.com/octetworks/particle"
 
-	"github.com/octetworks/freemas/sdk"
+	"github.com/octetworks/smsc/sdk"
 )
 
 const Name = "json"

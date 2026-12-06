@@ -9,7 +9,7 @@ import (
 	"github.com/octetworks/particle"
 	"github.com/rs/zerolog/log"
 
-	"github.com/octetworks/freemas/sdk"
+	"github.com/octetworks/smsc/sdk"
 )
 
 type Core struct {
