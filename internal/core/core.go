@@ -75,7 +75,6 @@ func (c *Core) Configure() error {
 		if configurable, ok := module.(sdk.Configurable); ok {
 			if err = configurable.Configure(); err != nil {
 				c.rollback()
-
 				return fmt.Errorf("core module %q configure failed: %w", module.Name(), err)
 			}
 		}
